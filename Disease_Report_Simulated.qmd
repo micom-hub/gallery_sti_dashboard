@@ -1,0 +1,892 @@
+---
+title: "Disease Report"
+format:
+  html:
+    embed-resources: true
+    toc: TRUE
+    toc-location: right
+    toc-expand: 2
+    toc-depth: 5
+---
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+### Libraries
+
+#load libraries
+library(tidyverse)
+library(here)
+library(gt)
+library(plotly)
+library(zoo)
+library(sf)
+library(leaflet)
+library(leaflet.extras)
+library(reshape2)
+library(viridis)
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+### Data
+
+# Generate simulated data
+source(paste0(here(), "/functions/generate_simulated_data.R"))
+
+# load dataset for disease 1 (Chlamydia)
+disease1 <- "Chlamydia"
+
+# load dataset for disease 1 (Chlamydia)
+disease2 <- "Gonorrhea"
+
+county_in <- read.csv(paste0(here(), "/accessory_files/mi_county_names.csv"))
+
+# Shapefiles for maps
+mi_county_shp <- counties(state = "MI", cb = TRUE, year = 2023)
+
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+### Source Function Scripts
+#load Functions for:
+
+###################
+#Internal Dashboard
+###################
+
+#internal dashboard data set-up for tables
+source(paste0(here(), "/functions/Page_1_data.R"))
+
+#internal dashboard table formatting
+source(paste0(here(), "/functions/Page_1_Main_formatting.R"))
+
+#internal dashboard mini table formatting
+source(paste0(here(), "/functions/Page_1_mini_formatting.R"))
+
+################
+#County Tables
+################
+
+#County data set-up for tables
+source(paste0(here(), "/functions/county_table.R"))
+
+#County table formatting
+source(paste0(here(), "/functions/county_table_formatting.R"))
+
+##########
+#STI Graph
+##########
+
+#STI data set-up for graph
+source(paste0(here(), "/functions/STI_graph_data.R"))
+
+#STI graph formatting
+source(paste0(here(), "/functions/STI_graph_formatting.R"))
+
+######################
+#Case Maps by County 
+######################
+source(paste0(here(),"/functions/county_map_data.R"))
+
+#zip code table formatting
+source(paste0(here(),"/functions/county_map_formatting.R"))
+
+########################################
+#Table 1: Demographic Distribution Table 
+########################################
+source(paste0(here(),"/functions/demo_data.R"))
+
+source(paste0(here(),"/functions/demo_table_formatting.R"))
+
+
+###########################
+#Dashboard Timeseries Plots
+###########################
+source(paste0(here(),"/functions/timeseries_plots.R"))
+
+source(paste0(here(),"/functions/timeseries_county.R"))
+
+########################################
+# Location Ranking Information
+########################################
+source(paste0(here(),"/functions/ranking_table.R"))
+
+source(paste0(here(),"/functions/ranking_testing_sites.R"))
+
+```
+
+------------------------------------------------------------------------
+
+Generated on `{r} Sys.Date()` using [**SIMULATED DATA**]{style="color: red;"}
+
+------------------------------------------------------------------------
+
+
+## **`{r} disease1`**
+
+#### Cases by Age Group
+
+<font size = "1"> *This section contains stacked bar plots of cases by age group, per month. There is a tab for the total count of cases per month, as well as a tab depicting the proportion of total cases made up by each age group. Lastly, this section produces a table with the total case counts per age group, formatted for easy copy and pasting to update data webpages.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#create dataset for graph
+C_age_data <- create_graph_data(disease1_data, 12, c(0, 9, 19, 29, 39, 49, 59, 200))
+
+#generate graph and table
+C_outputs <- create_stacked_graph(C_age_data, disease = disease1)
+
+C_stacked_barplot <- C_outputs[[1]] #produces plot
+C_percent_stacked_barplot <- C_outputs[[2]] #produces percent plots
+C_agecat_table <- C_outputs[[3]] #produces gt table
+
+```
+
+
+:::: {.cell collapse="false"}
+<details open>
+
+<summary>Click here to expand/collapse the plots</summary>
+
+::: {.panel-tabset}
+
+#### Counts
+
+```{r}
+#| echo: false
+#| warning: false
+
+#display graph
+C_stacked_barplot 
+
+```
+
+#### Percents
+
+```{r}
+#| echo: false
+#| warning: false
+
+#display graph
+C_percent_stacked_barplot 
+```
+
+
+:::
+
+</details>
+:::
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display graph
+C_agecat_table
+
+```
+</details>
+:::
+
+
+------------------------------------------------------------------------
+
+#### Dashboard Internal Tables
+
+<font size = "1"> *This section contains a main dashboard table with case information by MDSS Assignment and month, alongside a smaller table outlining the total number of closed case counts by MDSS Assignment and month, including Female cases, and cases with pregnancy status. The main table includes total counts related to: cases received, cases with unknown status, cases treated, and closed cases treated. And, the percent of: cases treated, closed cases treated, closed cases with facility type, closed cases with pregnancy status, total cases closed. * </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+compiled_disease1_data <- create_dataset_main(disease1_data, "None")
+
+#generate main table
+C_main_dashboard_table <- main_table_page1(compiled_disease1_data, 2, disease1)
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display table
+C_main_dashboard_table
+
+```
+</details>
+:::
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#generate mini table
+C_mini_dashboard_table <- mini_table_page1(compiled_disease1_data, 2, disease1)
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display table
+C_mini_dashboard_table
+
+```
+</details>
+:::
+
+
+------------------------------------------------------------------------
+
+#### Dashboard Timeseries Plots
+
+<font size = "1"> *This section contains various plots depicting case counts over time, using data from the dashboard tables.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#generate timeseries plots
+C_timeseries_plots <- timeseries_plots(compiled_disease1_data, disease = disease1)
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the plots</summary>
+```{r, fig.height = 12, fig.width = 12}
+#| echo: false
+#| warning: false
+
+#display timeseries plots
+C_timeseries_plots
+
+```
+</details>
+:::
+
+------------------------------------------------------------------------
+
+#### Case Maps by County
+
+<font size = "1"> *This section contains maps of cases by county for a given month. The image is interactive, can be zoomed in and out, and counties can be clicked on to produce a pop-up containing case count details.*</font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#create map data
+c_map_data <- create_map_dataset(disease1_data, county_in)
+
+#set up map formatting
+c_map <- create_monthly_map(selected_month = NA, c_map_data, disease = disease1, mi_county_shp)
+
+c_map_1 <- create_monthly_map(unique(c_map_data$month_year)[2], c_map_data, disease = disease1, mi_county_shp)
+
+c_map_2 <- create_monthly_map(unique(c_map_data$month_year)[3], c_map_data, disease = disease1, mi_county_shp)
+
+```
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the map set</summary>
+ 
+::: {.panel-tabset}
+ 
+#### Most Recent
+```{r}
+#| echo: false
+#| warning: false
+
+#generate map
+ c_map
+
+```
+
+#### One Month Ago
+```{r}
+#| echo: false
+ #| warning: false
+ 
+ #generate map
+ c_map_1
+
+```
+
+#### Two Months Ago
+```{r}
+#| echo: false
+ #| warning: false
+ 
+ #generate map
+ c_map_2
+
+
+```
+:::
+
+</details>
+:::
+
+------------------------------------------------------------------------
+
+#### County Table
+
+<font size = "1"> *This section contains a table detailing case counts by county in the most recent month. Counties are ranked form most to least number of cases across the columns.* </font>
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#create county dataset
+C_county_data <- create_county_dataset(disease1_data, county_in)
+
+#generate county table
+C_county_table <- create_county_table(C_county_data, disease = disease1)
+
+```
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+
+```{r}
+#| echo: false
+#| warning: false
+
+#display table
+C_county_table
+```
+
+</details>
+:::
+
+------------------------------------------------------------------------
+
+#### County Timeseries Plots
+
+<font size = "1"> *This section contains a plots depicting total case counts per county over time, using data from the county table.* </font>
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#generate county timeseries plots
+C_county_timeseries <- create_county_timeseries_plots(c_map_data, disease1)%>%
+  ggplotly(tooltip = "text")%>%
+  layout(hovermode = "closest")
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the plots</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display county timeseries plots
+C_county_timeseries
+
+```
+</details>
+:::
+
+------------------------------------------------------------------------
+
+#### Demographic Table
+
+<font size = "1"> *This section contains a demographic summary table of all cases in the dataset. Demographic categories include: Race, Ethnicity, Sex, Gender Identity, Age.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+C_table1_disease1_data <- create_table_1_data(disease1_data)
+
+#generate main table
+C_table1_disease1 <- create_table_1(C_table1_disease1_data, disease1, 2)
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display table
+C_table1_disease1
+
+```
+</details>
+:::
+
+
+------------------------------------------------------------------------
+
+#### Ranking Testing Sites
+
+<font size = "1"> *This section contains a table ranking the testing sites visited by patients based on the total number of cases seen, by month. The table also includes the total number of cases treated at these locations and the proportion of cases treated compared to total cases seen.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#generate ranking datasets
+C_rank_data <- testing_site_rank(disease1_data, table_length = 2, rank_level = "Main") #or, rank_level = "Specific"
+
+#generate ranking tables
+C_rank_table <- create_ranking_table(C_rank_data, disease1, tabletype = "Main") #or, tabletype = "Specific"
+
+```
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display ranking tables
+C_rank_table
+
+```
+</details>
+:::
+
+------------------------------------------------------------------------
+
+## **`{r} disease2`**
+
+#### Cases by Age Group
+
+<font size = "1"> *This section contains stacked bar plots of cases by age group, per month. There is a tab for the total count of cases per month, as well as a tab depicting the proportion of total cases made up by each age group. Lastly, this section produces a table with the total case counts per age group, formatted for easy copy and pasting to update the HIV & STI Data Webpage.* </font>
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#create dataset for graph
+G_age_data <- create_graph_data(disease2_data, 12, c(0, 9, 19, 29, 39, 49, 59, 200))
+
+#generate graph and table
+G_outputs <- create_stacked_graph(G_age_data, disease = disease2)
+
+G_stacked_barplot <- G_outputs[[1]] #produces plot
+G_percent_stacked_barplot <- G_outputs[[2]] #produces percent plots
+G_agecat_table <- G_outputs[[3]] #produces gt table
+
+```
+
+
+:::: {.cell collapse="false"}
+<details open>
+
+<summary>Click here to expand/collapse the plots</summary>
+
+::: {.panel-tabset}
+
+#### Counts
+
+```{r}
+#| echo: false
+#| warning: false
+
+#display graph
+G_stacked_barplot 
+
+```
+
+#### Percents
+
+```{r}
+#| echo: false
+#| warning: false
+
+#display graph
+G_percent_stacked_barplot
+
+```
+
+
+:::
+
+</details>
+:::
+
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display graph
+G_agecat_table
+
+```
+</details>
+:::
+
+
+------------------------------------------------------------------------
+
+#### Dashboard Internal Tables
+
+<font size = "1"> *This section contains a main dashboard table with case information by MDSS Assignment and month, alongside a smaller table outlining the total number of closed case counts by MDSS Assignment and month, including Female cases, and cases with pregnancy status. The main table includes total counts related to: cases received, cases with unknown status, cases treated, and closed cases treated. And, the percent of: cases treated, closed cases treated, closed cases with facility type, closed cases with pregnancy status, total cases closed. *  </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+compiled_disease2_data <- create_dataset_main(disease2_data, "None")
+
+#generate main table
+G_main_dashboard_table <- main_table_page1(compiled_disease2_data, 2, disease2)
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display table
+G_main_dashboard_table
+
+```
+</details>
+:::
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#generate mini table
+G_mini_dashboard_table <- mini_table_page1(compiled_disease2_data, 2, disease2)
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display table
+G_mini_dashboard_table
+
+```
+</details>
+:::
+
+
+------------------------------------------------------------------------
+
+#### Dashboard Timeseries Plots
+
+<font size = "1"> *This section contains various plots depicting case counts over time, using data from the dashboard tables.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#generate timeseries plots
+G_timeseries_plots <- timeseries_plots(compiled_disease2_data, disease = disease2)
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the plots</summary>
+```{r, fig.height = 12, fig.width = 12}
+#| echo: false
+#| warning: false
+
+#display timeseries plots
+G_timeseries_plots
+
+```
+</details>
+:::
+
+--------------------------------------------------------------------------
+
+#### Case Maps by County
+
+<font size = "1"> *This section contains maps of cases by county for a given month. The image is interactive, can be zoomed in and out to view county boundaries, and counties can be clicked on to produce a pop-up containing case count details.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#create map data
+G_map_data <- create_map_dataset(disease2_data, county_in)
+
+#set up map formatting
+G_map <- create_monthly_map(selected_month = NA, G_map_data, disease2, mi_county_shp)
+
+G_map_1 <- create_monthly_map(unique(G_map_data$month_year)[2], G_map_data, disease = disease2, mi_county_shp)
+
+G_map_2 <- create_monthly_map(unique(G_map_data$month_year)[3], G_map_data, disease = disease2, mi_county_shp)
+
+```
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the map set</summary>
+ 
+::: {.panel-tabset}
+ 
+#### Most Recent
+```{r}
+#| echo: false
+#| warning: false
+
+G_map
+
+```
+
+
+#### One Month Ago
+```{r}
+#| echo: false
+ #| warning: false
+ 
+ #generate map
+ G_map_1
+
+```
+
+#### Two Months Ago
+```{r}
+#| echo: false
+ #| warning: false
+ 
+ #generate map
+ G_map_2
+
+```
+:::
+</details>
+:::
+
+------------------------------------------------------------------------
+
+#### County Table
+
+<font size = "1"> *This section contains a table detailing case counts by county in the most recent month. Counties are ranked form most to least number of cases across the columns.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#create county dataset
+G_county_data <- create_county_dataset(disease2_data, county_in)
+
+#generate county table
+G_county_table <- create_county_table(G_county_data, disease = disease2)
+
+```
+
+::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+
+```{r}
+#| echo: false
+#| warning: false
+
+#display table
+G_county_table
+
+```
+
+</details>
+:::
+
+------------------------------------------------------------------------
+
+#### County Timeseries Plots
+
+<font size = "1"> *This section contains a plots depicting total case counts per county over time, using data from the county table.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#generate county timeseries plots
+G_county_timeseries <- create_county_timeseries_plots(G_map_data, disease2)%>%
+  ggplotly(tooltip = "text")%>%
+  layout(hovermode = "closest")
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the plots</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display county timeseries plots
+G_county_timeseries
+
+```
+</details>
+:::
+
+
+------------------------------------------------------------------------
+
+#### Demographic Table
+
+<font size = "1"> *This section contains a demographic summary table of all cases in the dataset. Demographic categories include: Race, Ethnicity, Sex, Gender Identity, Age.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+G_table1_disease2_data <- create_table_1_data(disease2_data)
+ 
+#generate main table
+G_table1_disease2 <- create_table_1(G_table1_disease2_data, disease2, 2)
+
+```
+
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display table
+G_table1_disease2
+
+```
+</details>
+:::
+
+
+------------------------------------------------------------------------
+
+#### Ranking Testing Sites
+
+<font size = "1"> *This section contains a table ranking the testing sites visited by patients based on the total number of cases seen, by month. The table also includes the total number of cases treated at these locations and the proportion of cases treated compared to total cases seen.* </font>
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+
+#generate ranking datasets
+G_rank_data <- testing_site_rank(disease2_data, table_length = 2, rank_level = "Main") #or, rank_level = "Specific"
+
+#generate ranking tables
+G_rank_table <- create_ranking_table(G_rank_data, disease2, tabletype = "Main") #or, tabletype = "Specific"
+
+```
+
+:::: {.cell collapse="true"}
+<details open>
+
+<summary>Click here to expand/collapse the table</summary>
+```{r}
+#| echo: false
+#| warning: false
+
+#display ranking tables
+G_rank_table
+
+```
+</details>
+:::
+
+------------------------------------------------------------------------
+
+*This report code and format was created by the MI-SUPPORT initiative under the Michigan Public Health Integrated Center for Outbreak Analytics and Modeling (MICOM).*
+
+![](accessory_files/micom_logo.png){fig-align="center" width="100"}
