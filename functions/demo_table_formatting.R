@@ -25,7 +25,8 @@ create_table_1 <- function(all_demo_summary, disease, table_length = 2){ #
   # will keep the most recent "table length" of month/years
   
   # filter down to only those selected months
-  STI_table1_data <- filter(STI_table1_data, Referral_Month %in% month_set_to_keep)
+  STI_table1_data <- filter(STI_table1_data, 
+    Referral_Month %in% month_set_to_keep)
   
   STI_table1_data <- STI_table1_data %>%
     arrange(zoo::as.yearmon(Referral_Month, format = "%B %Y"))
@@ -49,8 +50,8 @@ create_table_1 <- function(all_demo_summary, disease, table_length = 2){ #
         dplyr::case_when(
           #x == "mean_sd" ~ "Mean (SD)",
           #x == "median_range" ~ "Median [Min, Max]",
-          # x == "Female" ~ "Female",
-          # x == "Male" ~ "Male",
+          x == "Female" ~ "Female",
+          x == "Male" ~ "Male",
           # x == "American Indian or Alaska Native" ~ "American Indian or Alaska Native",
           # x == "Black or African American" ~ "Black or African American",
           # x == "Asian" ~ "Asian",
@@ -62,15 +63,16 @@ create_table_1 <- function(all_demo_summary, disease, table_length = 2){ #
           # x == "Not Hispanic or Latino" ~ "Not Hispanic or Latino",
           # x == "Refused to Answer" ~ "Refused to Answer",
           # x == "Arab" ~ "Arab",
-          x == "Non-Arab" ~ "Not Arab",
+          # x == "Non-Arab" ~ "Not Arab",
+          # T ~ x
+          x == "M" ~ "Male",
+          x == "F" ~ "Female",
+          x == "MTF" ~ "Transgender Female (MTF)",
+          x == "FTM" ~ "Transgender Male (FTM)",
+          x == "NONBINARY" ~ "Nonbinary",
+          x == "R" ~ "Refused to answer",
+          x == "UNK" ~ "Unknown",
           T ~ x
-          # x == "M" ~ "M",
-          # x == "F" ~ "F",
-          # x == "MTF" ~ "MTF",
-          # x == "FTM" ~ "FTM",
-          # x == "NONBINARY" ~ "NONBINARY",
-          # x == "UNK" ~ "UNK",
-          # x == "R" ~ "R",
           # x == "0-13 years" ~ "0-13 years",
           # x == "14-17 years" ~ "14-17 years",
           # x == "18-24 years" ~ "18-24 years",

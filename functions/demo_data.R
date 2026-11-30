@@ -3,9 +3,6 @@
 #3-17-2025
 
 
-#Current dataset includes dempgraphic variables: Sex (Sex_at_Birth) and Age (as Age and Age_Units)
-#Column DOB was removed from the shared dataset
-#MDSS provides more demographic variables (race etc.)
 
 #produce distribution summaries for all available demographic variables by disease and month_year
 
@@ -98,7 +95,7 @@ create_table_1_data <- function(in_data){
         Race == "Black or African American" ~ "Black or African American",
         Race == "Asian" ~ "Asian",
         Race == "Native Hawaiian or Other Pacific Islander" ~ "Native Hawaiian or Other Pacific Islander",
-        Race == "Caucasian" ~ "White",
+        Race == "White" ~ "White",
         Race == "Other Race" ~ "Other Race",
         Race == "Unknown" ~ "Unknown",
         Race == "Refused to Answer" ~ "Unknown",
@@ -128,7 +125,7 @@ create_table_1_data <- function(in_data){
     group_by(Referral_Month)%>% # then group by just month
     mutate(race_percent = round((Total / sum(Total)*100), 0))%>% # and create the percentage value
     ungroup()%>%
-    mutate(Demographic_Category = "Race (N)")%>% # add a descriptive value
+    mutate(Demographic_Category = "Race")%>% # add a descriptive value
     rename(Value = Race_Broad)%>%
     mutate(Count = paste0(Total, " (", race_percent, "%)"))%>% # format it
     select(Referral_Month, Value, Count, Demographic_Category) # select only the columns of interest
@@ -141,7 +138,7 @@ create_table_1_data <- function(in_data){
     group_by(Referral_Month)%>%
     mutate(arab_percent = round((Total / sum(Total)*100), 0))%>%
     ungroup()%>%
-    mutate(Demographic_Category = "Arab Ethnicity (N)")%>%
+    mutate(Demographic_Category = "Arab Ethnicity")%>%
     rename(Value = Arab_Status)%>%
     mutate(Count = paste0(Total, " (", arab_percent, "%)"))%>%
     select(Referral_Month, Value, Count, Demographic_Category)
@@ -154,7 +151,7 @@ create_table_1_data <- function(in_data){
     group_by(Referral_Month)%>%
     mutate(hispanic_percent = round((Total / sum(Total)*100), 0))%>%
     ungroup()%>%
-    mutate(Demographic_Category = "Hispanic Ethnicity (N)")%>%
+    mutate(Demographic_Category = "Hispanic Ethnicity")%>%
     rename(Value = Hispanic_Status)%>%
     mutate(Count = paste0(Total, " (", hispanic_percent, "%)"))%>%
     select(Referral_Month, Value, Count, Demographic_Category)
@@ -167,7 +164,7 @@ create_table_1_data <- function(in_data){
     group_by(Referral_Month) %>%
     mutate(sex_percent = round((Total / sum(Total)*100), 0)) %>% # calculates the percent of all cases that were each sex_at_birth category
     ungroup() %>%
-    mutate(Demographic_Category = "Sex (N)") %>% # create a text column
+    mutate(Demographic_Category = "Sex") %>% # create a text column
     rename(Value = Sex_at_Birth) %>% # rename
     mutate(Count = paste0(Total, " (", sex_percent, "%)")) %>% # format 
     select(Referral_Month, Value, Count, Demographic_Category)
@@ -181,7 +178,7 @@ create_table_1_data <- function(in_data){
     group_by(Referral_Month) %>%
     mutate(gi_percent = round((Total / sum(Total)*100), 0)) %>%
     ungroup()%>%
-    mutate(Demographic_Category = "Gender Identity (N)") %>%
+    mutate(Demographic_Category = "Gender Identity") %>%
     rename (Value = Gi_status) %>%
     mutate(Count = paste0(Total, " (", gi_percent, "%)")) %>%
     select(Referral_Month, Value, Count, Demographic_Category)
@@ -231,23 +228,23 @@ create_table_1_data <- function(in_data){
   unique_race <- c("American Indian or Alaska Native", "Black or African American", "Asian", "Native Hawaiian or Other Pacific Islander", 
                    "White", "Other Race", "Unknown")
   
-  unique_race <- tibble(Value = unique_race, Demographic_Category = rep("Race (N)", length(unique_race)))
+  unique_race <- tibble(Value = unique_race, Demographic_Category = rep("Race", length(unique_race)))
   
-  unique_arab <- c("Non-Arab", "Arab", "Unknown", "Refused to Answer")
+  unique_arab <- c("Arab", "Not Arab", "Unknown", "Refused to Answer")
   
-  unique_arab <- tibble(Value = unique_arab, Demographic_Category = rep("Arab Ethnicity (N)", length(unique_arab)))
+  unique_arab <- tibble(Value = unique_arab, Demographic_Category = rep("Arab Ethnicity", length(unique_arab)))
   
   unique_hispanic <- c("Hispanic or Latino", "Not Hispanic or Latino", "Unknown", "Refused to Answer")
   
-  unique_hispanic <- tibble(Value = unique_hispanic, Demographic_Category = rep("Hispanic Ethnicity (N)", length(unique_hispanic)))
+  unique_hispanic <- tibble(Value = unique_hispanic, Demographic_Category = rep("Hispanic Ethnicity", length(unique_hispanic)))
   
   unique_sex <- c("Male", "Female")
   
-  unique_sex <- tibble(Value = unique_sex, Demographic_Category = rep("Sex (N)", length(unique_sex)))
+  unique_sex <- tibble(Value = unique_sex, Demographic_Category = rep("Sex", length(unique_sex)))
   
   unique_gi <- c("M", "F", "MTF", "FTM", "R", "UNK", "NONBINARY")
   
-  unique_gi <- tibble(Value = unique_gi, Demographic_Category = rep("Gender Identity (N)", length(unique_gi)))
+  unique_gi <- tibble(Value = unique_gi, Demographic_Category = rep("Gender Identity", length(unique_gi)))
   
   # unique_age <- c("mean_sd", "median_range")
   # 
